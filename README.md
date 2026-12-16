@@ -1,20 +1,19 @@
 # Descargador de audio
 
-Descarga el audio (MP3, M4A, WAV o FLAC) de un video por link. Corre en tu laptop y lo usas desde el iPhone.
+Abres un ícono en tu iPhone, pegas el link de un video y baja el audio (MP3, M4A, WAV o FLAC).
 
-## Laptop (una vez)
-1. Instala Python y [Tailscale](https://tailscale.com/download).
-2. Code > Download ZIP y descomprímelo.
-3. En esa carpeta: `pip install -U -r requirements.txt`
+## Instalación (una sola vez)
+1. Laptop: instala [Python](https://www.python.org/downloads/) (marca Add to PATH) y [Tailscale](https://tailscale.com/download).
+2. iPhone: instala Tailscale con la misma cuenta y déjalo prendido.
+3. Laptop: baja este repo (Code > Download ZIP), descomprímelo en una carpeta que no vayas a mover y da doble clic a `INSTALAR.bat`. Si Windows pregunta por el firewall, permite redes privadas.
+4. iPhone: escanea el QR con la cámara. En Safari: Compartir > Agregar a inicio.
 
-## iPhone (una vez)
-Instala Tailscale desde la App Store e inicia sesión con la misma cuenta que en la laptop.
+Deja abierta la ventana del instalador esta primera vez. Desde el siguiente reinicio corre sola y oculta.
 
 ## Uso
-1. En la laptop: `python descargar_audio_cel.py` (déjalo abierto).
-2. En el iPhone, con Tailscale prendido, escanea el QR.
-3. Pega el link y descarga. Queda en Archivos > Descargas.
+Toca el ícono, pega el link, descarga.
 
-Sin Tailscale funciona igual si el iPhone y la laptop están en el mismo WiFi.
-La clave del link cambia cada vez que abres el programa.
-No funciona con contenido con DRM ni videos privados.
+## Notas
+- La laptop debe estar prendida, sin suspenderse.
+- El link lleva tu clave: no lo compartas. Para cambiarla borra `.descargador_audio_clave` de tu carpeta de usuario.
+- Para quitar el arranque automático: Win+R, `shell:startup`, borra `descargador-audio.vbs`.

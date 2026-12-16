@@ -5,7 +5,9 @@ Uso: python descargar_audio_cel.py  -> escanea el QR con tu cel
 import secrets
 import shutil
 import socket
+import os
 import subprocess
+import sys
 import tempfile
 import threading
 import uuid
@@ -15,7 +17,7 @@ from pathlib import Path
 import imageio_ffmpeg
 import qrcode
 import yt_dlp
-from flask import Flask, abort, jsonify, redirect, request, send_file
+from flask import Flask, abort, jsonify, request, send_file
 
 
 def ip_local():
@@ -42,17 +44,27 @@ def ip_tailscale():
 
 
 IP = ip_tailscale() or ip_local()
-CLAVE = secrets.token_urlsafe(12)
+
+
+def leer_clave():
+    ruta = Path.home() / ".descargador_audio_clave"
+    if ruta.exists() and ruta.read_text().strip():
+        return ruta.read_text().strip()
+    clave = secrets.token_urlsafe(16)
+    ruta.write_text(clave)
+    return clave
+
+
+CLAVE = leer_clave()
 
 app = Flask(__name__)
-app.config["TRUSTED_HOSTS"] = ["127.0.0.1", "localhost", IP]
 
 
 @app.before_request
 def verificar():
     k = request.args.get("k", "")
     if request.path == "/" and secrets.compare_digest(k.encode(), CLAVE.encode()):
-        r = redirect("/")
+        r = app.make_response(PAGINA)  # sin redirigir: el ícono del iPhone guarda la clave
         r.set_cookie("clave", CLAVE, httponly=True, samesite="Strict")
         return r
     if not secrets.compare_digest(request.cookies.get("clave", "").encode(), CLAVE.encode()):
@@ -179,7 +191,17 @@ $("f").onsubmit=async e=>{
 };
 </script></html>"""
 
+def instalar_inicio():
+    inicio = Path(os.environ["APPDATA"]) / r"Microsoft\Windows\Start Menu\Programs\Startup"
+    cmd = f'"{sys.executable}" "{Path(__file__).resolve()}"'.replace('"', '""')
+    (inicio / "descargador-audio.vbs").write_text(
+        f'CreateObject("WScript.Shell").Run "{cmd}", 0, False\n', encoding="utf-16")
+    print("Listo: va a arrancar sola cada vez que prendas la laptop.")
+
+
 if __name__ == "__main__":
+    if "--instalar" in sys.argv:
+        instalar_inicio()
     link = f"http://{IP}:5000/?k={CLAVE}"
     qr = qrcode.QRCode(border=2)
     qr.add_data(link)
